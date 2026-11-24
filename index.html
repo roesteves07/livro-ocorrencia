@@ -902,7 +902,7 @@
           const newId = 'q_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
           try{ await dbSetQueda(newId, {
             projeto: row.projeto||'', dataQueda: row.dataQueda||'', horaQueda: row.horaQueda||'',
-            dataRetorno: row.dataRetorno||'', horaRetorno: row.horaRetorno||'', grupo: row.grupo||''
+            dataRetorno: row.dataRetorno||'', horaRetorno: row.horaRetorno||'', grupo: row.grupo||'', obs: row.obs||''
           }); }catch(e){ /* ignora erro de migração individual */ }
         }
         delete merged.quedaImagens;
@@ -1055,13 +1055,13 @@
 
       <section class="block">
         <h3>Queda de Imagens — Moked <button class="btn-add" id="addQueda">+ adicionar</button></h3>
-        <table><thead><tr><th style="width:12%">Projeto</th><th style="width:14%">Data da queda</th><th style="width:10%">Horário da queda</th><th style="width:14%">Data do retorno</th><th style="width:10%">Horário do retorno</th><th style="width:14%">Grupo responsável</th><th style="width:14%">Status</th><th class="col-rm"></th></tr></thead>
+        <table><thead><tr><th style="width:10%">Projeto</th><th style="width:11%">Data da queda</th><th style="width:8%">Horário da queda</th><th style="width:11%">Data do retorno</th><th style="width:8%">Horário do retorno</th><th style="width:11%">Grupo responsável</th><th style="width:21%">Observação</th><th style="width:14%">Status</th><th class="col-rm"></th></tr></thead>
         <tbody id="quedaBody"></tbody></table>
       </section>
 
       <section class="block">
         <h3>Falha de Comunicação — Sistema de Alarme <button class="btn-add" id="addFalha">+ adicionar</button></h3>
-        <table><thead><tr><th style="width:12%">Projeto</th><th style="width:14%">Data da falha</th><th style="width:10%">Horário da falha</th><th style="width:14%">Data do retorno</th><th style="width:10%">Horário do retorno</th><th style="width:14%">Grupo responsável</th><th style="width:14%">Status</th><th class="col-rm"></th></tr></thead>
+        <table><thead><tr><th style="width:10%">Projeto</th><th style="width:11%">Data da falha</th><th style="width:8%">Horário da falha</th><th style="width:11%">Data do retorno</th><th style="width:8%">Horário do retorno</th><th style="width:11%">Grupo responsável</th><th style="width:21%">Observação</th><th style="width:14%">Status</th><th class="col-rm"></th></tr></thead>
         <tbody id="falhaBody"></tbody></table>
       </section>
 
@@ -1193,22 +1193,22 @@
     document.getElementById('addPm').onclick = ()=>{ data.pm.push({conta:'',cliente:'',hora:'',atendente:'',obs:''}); renderPmTable(); scheduleAutosave(); };
     document.getElementById('addQueda').onclick = async ()=>{
       const id = 'q_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
-      const row = { id, projeto:'', dataQueda:'', horaQueda:'', dataRetorno:'', horaRetorno:'', grupo:'' };
+      const row = { id, projeto:'', dataQueda:'', horaQueda:'', dataRetorno:'', horaRetorno:'', grupo:'', obs:'' };
       state.quedaImagens.push(row);
       renderQuedaTable();
       try{
-        await dbSetQueda(id, { projeto:'', dataQueda:'', horaQueda:'', dataRetorno:'', horaRetorno:'', grupo:'' });
+        await dbSetQueda(id, { projeto:'', dataQueda:'', horaQueda:'', dataRetorno:'', horaRetorno:'', grupo:'', obs:'' });
       }catch(e){
         console.error('Erro ao criar queda de imagens', e);
       }
     };
     document.getElementById('addFalha').onclick = async ()=>{
       const id = 'f_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
-      const row = { id, projeto:'', dataFalha:'', horaFalha:'', dataRetorno:'', horaRetorno:'', grupo:'' };
+      const row = { id, projeto:'', dataFalha:'', horaFalha:'', dataRetorno:'', horaRetorno:'', grupo:'', obs:'' };
       state.falhasAlarme.push(row);
       renderFalhaTable();
       try{
-        await dbSetFalha(id, { projeto:'', dataFalha:'', horaFalha:'', dataRetorno:'', horaRetorno:'', grupo:'' });
+        await dbSetFalha(id, { projeto:'', dataFalha:'', horaFalha:'', dataRetorno:'', horaRetorno:'', grupo:'', obs:'' });
       }catch(e){
         console.error('Erro ao criar falha de comunicação', e);
       }
@@ -1530,7 +1530,7 @@
       try{
         await dbSetQueda(id, {
           projeto: row.projeto||'', dataQueda: row.dataQueda||'', horaQueda: row.horaQueda||'',
-          dataRetorno: row.dataRetorno||'', horaRetorno: row.horaRetorno||'', grupo: row.grupo||''
+          dataRetorno: row.dataRetorno||'', horaRetorno: row.horaRetorno||'', grupo: row.grupo||'', obs: row.obs||''
         });
       }catch(e){
         console.error('Erro ao salvar queda de imagens', e);
@@ -1549,9 +1549,10 @@
         <td>${cellText(i,'dataRetorno',row.dataRetorno,'DD/MM')}</td>
         <td>${cellText(i,'horaRetorno',row.horaRetorno,'HH:MM')}</td>
         <td>${grupoSelect(i, row)}</td>
+        <td>${cellText(i,'obs',row.obs,'Observação')}</td>
         <td class="queda-status-cell" data-i="${i}">${quedaStatusHtml(row)}</td>
         <td class="col-rm"><button class="btn-remove" data-i="${i}">✕</button></td>
-      </tr>`).join('') || `<tr><td colspan="8" style="color:var(--gray);text-align:center;">Nenhuma queda de imagens registrada.</td></tr>`;
+      </tr>`).join('') || `<tr><td colspan="9" style="color:var(--gray);text-align:center;">Nenhuma queda de imagens registrada.</td></tr>`;
 
     body.querySelectorAll('textarea.cell-text').forEach(el=>{
       autoGrow(el);
@@ -1646,7 +1647,7 @@
       try{
         await dbSetFalha(id, {
           projeto: row.projeto||'', dataFalha: row.dataFalha||'', horaFalha: row.horaFalha||'',
-          dataRetorno: row.dataRetorno||'', horaRetorno: row.horaRetorno||'', grupo: row.grupo||''
+          dataRetorno: row.dataRetorno||'', horaRetorno: row.horaRetorno||'', grupo: row.grupo||'', obs: row.obs||''
         });
       }catch(e){
         console.error('Erro ao salvar falha de comunicação', e);
@@ -1665,9 +1666,10 @@
         <td>${cellText(i,'dataRetorno',row.dataRetorno,'DD/MM')}</td>
         <td>${cellText(i,'horaRetorno',row.horaRetorno,'HH:MM')}</td>
         <td>${grupoSelect(i, row)}</td>
+        <td>${cellText(i,'obs',row.obs,'Observação')}</td>
         <td class="falha-status-cell" data-i="${i}">${falhaStatusHtml(row)}</td>
         <td class="col-rm"><button class="btn-remove" data-i="${i}">✕</button></td>
-      </tr>`).join('') || `<tr><td colspan="8" style="color:var(--gray);text-align:center;">Nenhuma falha de comunicação registrada.</td></tr>`;
+      </tr>`).join('') || `<tr><td colspan="9" style="color:var(--gray);text-align:center;">Nenhuma falha de comunicação registrada.</td></tr>`;
 
     body.querySelectorAll('textarea.cell-text').forEach(el=>{
       autoGrow(el);
@@ -1922,22 +1924,22 @@
       lines.push('');
     }
 
-    const quedaRows = state.quedaImagens.filter(r=> r.projeto || r.dataQueda || r.horaQueda || r.dataRetorno || r.horaRetorno || r.grupo);
+    const quedaRows = state.quedaImagens.filter(r=> r.projeto || r.dataQueda || r.horaQueda || r.dataRetorno || r.horaRetorno || r.grupo || r.obs);
     if(quedaRows.length){
       lines.push('*Queda de Imagens — Moked:*');
       quedaRows.forEach(r=>{
         const s = quedaStatus(r);
-        lines.push(`- ${r.projeto || '(sem projeto)'} — Caiu: ${r.dataQueda || '—'} ${r.horaQueda || ''} | Retornou: ${r.dataRetorno || '—'} ${r.horaRetorno || ''} | Grupo: ${r.grupo || '—'}${s ? ' | ' + s.label : ''}`);
+        lines.push(`- ${r.projeto || '(sem projeto)'} — Caiu: ${r.dataQueda || '—'} ${r.horaQueda || ''} | Retornou: ${r.dataRetorno || '—'} ${r.horaRetorno || ''} | Grupo: ${r.grupo || '—'}${r.obs ? ' | Obs: ' + r.obs : ''}${s ? ' | ' + s.label : ''}`);
       });
       lines.push('');
     }
 
-    const falhaRows = state.falhasAlarme.filter(r=> r.projeto || r.dataFalha || r.horaFalha || r.dataRetorno || r.horaRetorno || r.grupo);
+    const falhaRows = state.falhasAlarme.filter(r=> r.projeto || r.dataFalha || r.horaFalha || r.dataRetorno || r.horaRetorno || r.grupo || r.obs);
     if(falhaRows.length){
       lines.push('*Falha de Comunicação — Sistema de Alarme:*');
       falhaRows.forEach(r=>{
         const s = falhaStatus(r);
-        lines.push(`- ${r.projeto || '(sem projeto)'} — Falhou: ${r.dataFalha || '—'} ${r.horaFalha || ''} | Retornou: ${r.dataRetorno || '—'} ${r.horaRetorno || ''} | Grupo: ${r.grupo || '—'}${s ? ' | ' + s.label : ''}`);
+        lines.push(`- ${r.projeto || '(sem projeto)'} — Falhou: ${r.dataFalha || '—'} ${r.horaFalha || ''} | Retornou: ${r.dataRetorno || '—'} ${r.horaRetorno || ''} | Grupo: ${r.grupo || '—'}${r.obs ? ' | Obs: ' + r.obs : ''}${s ? ' | ' + s.label : ''}`);
       });
       lines.push('');
     }
@@ -2264,7 +2266,7 @@
 
     sectionTitle('QUEDA DE IMAGENS — MOKED');
     {
-      const quedaRowsPdf = state.quedaImagens.filter(r=>r.projeto||r.dataQueda||r.horaQueda||r.dataRetorno||r.horaRetorno||r.grupo);
+      const quedaRowsPdf = state.quedaImagens.filter(r=>r.projeto||r.dataQueda||r.horaQueda||r.dataRetorno||r.horaRetorno||r.grupo||r.obs);
       if(!quedaRowsPdf.length){
         doc.setFont('helvetica','italic');
         doc.setFontSize(9);
@@ -2276,14 +2278,14 @@
         const statuses = quedaRowsPdf.map(r=> quedaStatus(r));
         doc.autoTable({
           startY: y,
-          head:[['Projeto','Data da queda','Horário da queda','Data do retorno','Horário do retorno','Grupo responsável','Status']],
-          body: quedaRowsPdf.map((r,idx)=>[r.projeto||'',r.dataQueda||'',r.horaQueda||'',r.dataRetorno||'',r.horaRetorno||'',r.grupo||'', statuses[idx] ? statuses[idx].label : '']),
+          head:[['Projeto','Data da queda','Horário da queda','Data do retorno','Horário do retorno','Grupo responsável','Observação','Status']],
+          body: quedaRowsPdf.map((r,idx)=>[r.projeto||'',r.dataQueda||'',r.horaQueda||'',r.dataRetorno||'',r.horaRetorno||'',r.grupo||'', r.obs||'', statuses[idx] ? statuses[idx].label : '']),
           margin:{left:marginX,right:marginX},
           styles:{fontSize:9, cellPadding:5, font:'helvetica', textColor:pal.text, lineColor:pal.lineColor, fillColor:pal.bg},
           headStyles:{fillColor:pal.greenLight, textColor:pal.green, fontStyle:'bold'},
           theme:'grid',
           didParseCell: function(hookData){
-            if(hookData.section==='body' && hookData.column.index===6){
+            if(hookData.section==='body' && hookData.column.index===7){
               const s = statuses[hookData.row.index];
               if(s && s.type==='alert'){
                 hookData.cell.styles.fillColor = pal.alertBg;
@@ -2303,7 +2305,7 @@
 
     sectionTitle('FALHA DE COMUNICAÇÃO — SISTEMA DE ALARME');
     {
-      const falhaRowsPdf = state.falhasAlarme.filter(r=>r.projeto||r.dataFalha||r.horaFalha||r.dataRetorno||r.horaRetorno||r.grupo);
+      const falhaRowsPdf = state.falhasAlarme.filter(r=>r.projeto||r.dataFalha||r.horaFalha||r.dataRetorno||r.horaRetorno||r.grupo||r.obs);
       if(!falhaRowsPdf.length){
         doc.setFont('helvetica','italic');
         doc.setFontSize(9);
@@ -2315,14 +2317,14 @@
         const statuses = falhaRowsPdf.map(r=> falhaStatus(r));
         doc.autoTable({
           startY: y,
-          head:[['Projeto','Data da falha','Horário da falha','Data do retorno','Horário do retorno','Grupo responsável','Status']],
-          body: falhaRowsPdf.map((r,idx)=>[r.projeto||'',r.dataFalha||'',r.horaFalha||'',r.dataRetorno||'',r.horaRetorno||'',r.grupo||'', statuses[idx] ? statuses[idx].label : '']),
+          head:[['Projeto','Data da falha','Horário da falha','Data do retorno','Horário do retorno','Grupo responsável','Observação','Status']],
+          body: falhaRowsPdf.map((r,idx)=>[r.projeto||'',r.dataFalha||'',r.horaFalha||'',r.dataRetorno||'',r.horaRetorno||'',r.grupo||'', r.obs||'', statuses[idx] ? statuses[idx].label : '']),
           margin:{left:marginX,right:marginX},
           styles:{fontSize:9, cellPadding:5, font:'helvetica', textColor:pal.text, lineColor:pal.lineColor, fillColor:pal.bg},
           headStyles:{fillColor:pal.greenLight, textColor:pal.green, fontStyle:'bold'},
           theme:'grid',
           didParseCell: function(hookData){
-            if(hookData.section==='body' && hookData.column.index===6){
+            if(hookData.section==='body' && hookData.column.index===7){
               const s = statuses[hookData.row.index];
               if(s && s.type==='alert'){
                 hookData.cell.styles.fillColor = pal.alertBg;
