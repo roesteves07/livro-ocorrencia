@@ -1011,7 +1011,6 @@
         </div>
         <div class="save-area">
           <span class="save-status" id="saveStatus">${data.atualizadoEm ? 'Última atualização: ' + formatDT(data.atualizadoEm) + (data.atualizadoPor ? ' por ' + escapeHtml(data.atualizadoPor) : '') : 'Ainda sem registro salvo'}</span>
-          <button class="btn btn-ghost" id="exportBtn">Exportar / Enviar</button>
           <button class="btn btn-primary" id="saveBtn">Salvar</button>
           <button class="btn btn-finalize" id="finalizeBtn">Finalizar plantão ✓</button>
         </div>
@@ -1167,7 +1166,6 @@
       });
     }
     document.getElementById('saveBtn').onclick = ()=> saveDay(true);
-    document.getElementById('exportBtn').onclick = ()=> openExportModal(false);
     document.getElementById('finalizeBtn').onclick = ()=> openHandoffModal();
     document.querySelectorAll('.reopen-btn').forEach(btn=>{
       btn.onclick = ()=>{
