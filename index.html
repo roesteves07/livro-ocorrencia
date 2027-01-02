@@ -1462,7 +1462,9 @@
     const day = parseInt(parts[0], 10);
     const month = parseInt(parts[1], 10);
     let year = fallbackYear;
+    let yearTyped = false;
     if(parts[2]){
+      yearTyped = true;
       const p2 = parseInt(parts[2], 10);
       year = parts[2].length <= 2 ? 2000 + p2 : p2;
     }
@@ -1473,8 +1475,21 @@
       hour = parseInt(hParts[0], 10) || 0;
       min = parseInt(hParts[1], 10) || 0;
     }
-    const dt = new Date(year, month - 1, day, hour, min);
-    return isNaN(dt.getTime()) ? null : dt;
+    let dt = new Date(year, month - 1, day, hour, min);
+    if(isNaN(dt.getTime())) return null;
+    // Data digitada sem ano (DD/MM): se cair no futuro, é do ano anterior
+    // (ex.: queda de 23/12 conferida em janeiro).
+    if(!yearTyped){
+      const now = new Date();
+      let y = now.getFullYear();
+      let cand = new Date(y, month - 1, day, hour, min);
+      if(cand.getTime() > now.getTime() + 3600000){
+        y -= 1;
+        cand = new Date(y, month - 1, day, hour, min);
+      }
+      if(!isNaN(cand.getTime())) dt = cand;
+    }
+    return dt;
   }
 
   function quedaStatus(row){
